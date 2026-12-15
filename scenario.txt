@@ -1,0 +1,19 @@
+init "Alice Kim"
+branch empty
+commit "Start"
+branch feature
+switch feature
+commit "Add login login"
+switch main
+commit "Add payment"
+log
+path 000002 000003
+ancestors 000002
+search "add LOGIN"
+search --author="Alice Kim"
+log --sort-by=date
+log --sort-by=author
+switch empty
+commit "Independent"
+path 000001 000004
+quit
