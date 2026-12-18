@@ -4,9 +4,9 @@ Python 3.10 이상에서 표준 라이브러리만 사용합니다. 명령 한 �
 
 ## 항목 1 · VS Code 실행 결과
 
-**[스크린샷 6장과 해설 한 번에 보기](docs/evidence.md)** · [캡처에 사용한 명령어](docs/demo.txt) · [자동 테스트](test_mini_git.py)
+**[스크린샷 7장과 해설 한 번에 보기](docs/evidence.md)** · [캡처에 사용한 명령어](docs/demo.txt) · [자동 테스트](test_mini_git.py)
 
-아래 표에서 **원본**을 누르면 해당 평가 화면만 크게 볼 수 있습니다. 여섯 화면은 같은 세션에서 순서대로 촬영했습니다.
+아래 표에서 **원본**을 누르면 해당 평가 화면만 크게 볼 수 있습니다. 같은 세션에서 촬영했으며 06번은 검색과 정렬을 두 화면으로 나눴습니다.
 
 |번호|확인할 기능|화면에서 확인할 결과|스크린샷|
 |---|---|---|---|
@@ -15,7 +15,7 @@ Python 3.10 이상에서 표준 라이브러리만 사용합니다. 명령 한 �
 |03|부모 우선 출력 · `LOG`|000001 → 000002 → 000004 → 000003 순서|[원본 03](docs/screenshots/03-LOG.jpg)|
 |04|최단 경로 · `PATH`|두 브랜치 사이 3칸 이동, 독립된 이력에는 `No path`|[원본 04](docs/screenshots/04-PATH.jpg)|
 |05|전체 조상 · `ANCESTORS`|000003의 조상은 000002와 000001, 루트는 `No commits`|[원본 05](docs/screenshots/05-ANCESTORS.jpg)|
-|06|검색·정렬 · `SEARCH`, `LOG --sort-by`|login 2건, Alice Kim 5건, Bob 0건, 날짜순·작성자순 각 5건|[원본 06](docs/screenshots/06-SEARCH-SORT.jpg)|
+|06|검색·정렬 · `SEARCH`, `LOG --sort-by`|login 2건, Alice Kim 5건, Bob 0건, 날짜순·작성자순 각 5건|[원본 06 검색](docs/screenshots/06a-SEARCH.jpg) · [원본 06 정렬](docs/screenshots/06b-SORT.jpg)|
 
 캡처에서는 작성자가 한 명입니다. 서로 다른 이름의 정렬 순서는 [두 작성자를 사용하는 테스트](test_mini_git.py#L44)에서 확인할 수 있습니다.
 

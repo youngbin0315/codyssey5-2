@@ -4,7 +4,7 @@
 
 [01 초기화](#01-init) · [02 브랜치](#02-branch) · [03 로그](#03-log) · [04 경로](#04-path) · [05 조상](#05-ancestors) · [06 검색과 정렬](#06-search)
 
-VS Code 통합 터미널에서 [main.py](../main.py)에 준비한 명령을 차례로 전달했습니다. 각 화면에는 앞 단계의 출력도 남아 있습니다. **화면 아래쪽에서 해당 명령과 결과를 확인하세요.** 각 제목 아래의 원본 링크로 크게 볼 수 있습니다.
+VS Code 확장 개발 호스트의 통합 터미널에서 실습용 스크립트로 [main.py](../main.py)에 [예제 명령](demo.txt)을 순서대로 전달했습니다. 같은 세션을 유지하면서 단계마다 화면을 비웠습니다. **노란색은 입력한 명령, 흰색은 프롬프트와 실행 결과입니다.**
 
 ### 실습에서 만든 커밋
 
@@ -62,7 +62,7 @@ VS Code 통합 터미널에서 [main.py](../main.py)에 준비한 명령을 차�
 
 ## 06 SEARCH
 
-[원본 06](screenshots/06-SEARCH-SORT.jpg) · [역색인 코드](../repository.py#L19) · [병합 정렬 코드](../algorithms.py#L5)
+[원본 06 검색](screenshots/06a-SEARCH.jpg) · [원본 06 정렬](screenshots/06b-SORT.jpg) · [역색인 코드](../repository.py#L19) · [병합 정렬 코드](../algorithms.py#L5)
 
 |입력|확인한 결과|
 |---|---|
@@ -74,6 +74,12 @@ VS Code 통합 터미널에서 [main.py](../main.py)에 준비한 명령을 차�
 
 작성자 이름이 다른 경우는 [test_sort](../test_mini_git.py#L44)에서 검증합니다. 먼저 만든 커밋의 작성자는 Alice Kim이고 다음 작성자는 A입니다. 작성자순으로 정렬하면 나중에 만든 A의 커밋이 먼저 나오는지 확인합니다.
 
-![키워드 검색, 작성자 검색, 날짜순 및 작성자순 로그 출력 화면](screenshots/06-SEARCH-SORT.jpg)
+### 키워드와 작성자 검색
+
+![login 2건, Alice Kim 5건, Bob 0건](screenshots/06a-SEARCH.jpg)
+
+### 날짜순과 작성자순 정렬
+
+![날짜순과 작성자순으로 출력한 커밋 다섯 건](screenshots/06b-SORT.jpg)
 
 [맨 위로](#항목-1--mini-git-실행-증빙) · [README로 돌아가기](../README.md)
