@@ -63,3 +63,89 @@ V는 커밋 수, E는 부모 연결 수, k는 결과 수입니다. 키 비교는
 ~~~powershell
 Select-String -Path *.py -Pattern '\bsorted\s*\(|\.sort\s*\('
 ~~~
+
+## 커밋이 10배로 늘어나면 어디가 느려질까? (평가 17)
+
+**이번 측정에서는 날짜순 정렬에 가장 많은 시간이 걸렸습니다.** 한편 `PATH`는 바로 옆 커밋을 찾는 데도 이력 전체의 크기에 영향을 받았습니다.
+
+|측정한 작업|1,000개|10,000개|증가 배율|
+|---|---:|---:|---:|
+|기본 LOG 순서 계산|0.269 ms|3.496 ms|13.0배|
+|LOG --sort-by=date 순서 계산|2.424 ms|38.828 ms|16.0배|
+|PATH로 첫 번째와 두 번째 커밋 연결|0.354 ms|3.467 ms|9.8배|
+|전체 커밋을 출력용 문자열로 변환|0.890 ms|9.973 ms|11.2배|
+
+Windows, Python 3.13.2에서 한 브랜치에 같은 작성자와 메시지로 커밋을 이어 붙였습니다. 각 작업을 한 번 예열한 뒤 5회 평균을 7번 구해 중앙값을 기록했습니다. 커밋 생성과 터미널 표시 시간은 제외했습니다. 표의 배율은 이 환경에서 관찰한 값이며 입력 형태와 실행 환경에 따라 달라집니다.
+
+### 병목과 개선 순서
+
+1. **같은 정렬을 반복할 때** [Repository.log](repository.py#L90)는 요청할 때마다 전체 해시 목록을 다시 병합 정렬합니다. 계산량은 O(n log n)이므로 1천 개에서 1만 개로 늘면 이론상 약 13.3배입니다. 이력이 그대로라면 정렬 기준별로 결과 목록을 보관하고 새 커밋이 생길 때 비우는 방법이 있습니다. 정렬을 다시 하는 시간을 줄이는 대신 기준마다 O(n)의 메모리가 필요하고, 모든 행을 출력하는 비용은 남습니다.
+2. **가까운 커밋을 찾을 때** [shortest_path](algorithms.py#L39)는 목적지에서 출발해 연결된 커밋 전체의 거리를 구합니다. 지금은 두 노드가 붙어 있어도 1만 개를 모두 방문합니다. PATH 전용으로 BFS에 종료 조건을 추가해 출발점의 거리가 확정되면 멈출 수 있습니다. 이때 더 짧은 거리의 노드는 이미 발견됐으므로 사전순으로 가장 작은 최단 경로를 복원할 수 있습니다. 경로가 없으면 최악 O(V+E)이고, 모든 조상이 필요한 ANCESTORS에는 조기 종료를 적용하지 않습니다.
+3. **긴 로그를 출력할 때** [format_commits](main.py#L7)는 모든 행을 리스트에 담고 다시 큰 문자열로 합칩니다. 한 줄씩 생성해 일정 개수씩 출력하면 한꺼번에 보관하는 문자열이 줄어듭니다. 다만 전체 로그를 보여 주려면 모든 행을 한 번씩 처리해야 합니다.
+
+위 개선안은 현재 동작을 분석한 설계 제안입니다. 적용한다면 같은 입력으로 다시 측정하고, 새 커밋 직후 로그가 갱신되는지와 최단 경로 동률 결과가 유지되는지도 확인합니다.
+
+<details>
+<summary>측정 재현용 Python 코드</summary>
+
+저장소 루트에서 Python으로 실행합니다. 결과 단위는 호출당 밀리초입니다.
+
+```python
+from time import perf_counter
+from algorithms import merge_sort
+from main import format_commits
+from repository import Repository
+
+for n in (1000, 10000):
+    repo = Repository("Alice")
+    ids = [repo.commit("test") for _ in range(n)]
+    tasks = {
+        "LOG": lambda: repo.log(),
+        "date": lambda: repo.log("date"),
+        "PATH": lambda: repo.path(ids[0], ids[1]),
+        "format": lambda: format_commits(repo, ids),
+    }
+    for name, task in tasks.items():
+        task()
+        samples = []
+        for _ in range(7):
+            start = perf_counter()
+            for _ in range(5):
+                task()
+            samples.append((perf_counter() - start) * 1000 / 5)
+        print(n, name, merge_sort(samples, lambda x: x)[3])
+```
+
+</details>
+
+## 카운터와 난수는 테스트에 어떤 차이를 만들까? (평가 18)
+
+**현재는 카운터를 사용합니다.** [커밋 생성 코드](repository.py#L75)는 1부터 차례로 번호를 붙여 최소 여섯 자리의 16진수로 표시합니다. 새 프로세스에서 같은 명령을 실행하면 같은 번호가 나와 [실습 시나리오](scenario.txt)의 PATH와 ANCESTORS 명령을 그대로 재사용할 수 있습니다. 같은 프로세스에서 INIT을 다시 해도 카운터는 이어집니다.
+
+|비교 기준|카운터 방식|난수 방식으로 바꾼다면|
+|---|---|---|
+|재현성|같은 순서로 커밋을 만들면 같은 ID가 나옵니다. 시각은 달라집니다.|실행마다 ID가 달라질 수 있습니다. 테스트용 생성기에 같은 시드 또는 정해진 번호 목록을 넣어 재현합니다.|
+|중복 방지|번호를 잘라내거나 되돌리지 않으므로 세션 안에서 고유합니다.|이미 발급한 ID를 집합에 기록하고 중복이면 다시 뽑습니다. INIT 이후에도 이 집합을 유지해야 이전 ID를 재사용하지 않습니다.|
+|디버깅|번호로 생성 순서를 추적하기 쉽습니다.|번호만으로 순서를 알 수 없어 입력 명령과 실제 발급 ID를 함께 기록합니다.|
+
+예를 들어 [test_demo](test_mini_git.py#L76)는 `000002->000001->000003`을 기대합니다. 난수로 바꾸면 시나리오가 참조하는 고정 번호부터 존재하지 않을 수 있습니다. 이때 올바른 경로 탐색도 테스트에서는 실패합니다.
+
+### 생성 방식을 바꾼다면 확인할 테스트
+
+- **기능 테스트**는 실제로 반환된 ID를 사용합니다. 아래처럼 하면 두 방식 모두에서 브랜치 사이의 경로를 검증할 수 있습니다.
+
+  ```python
+  from repository import Repository
+
+  repo = Repository("Alice")
+  root = repo.commit("Start")
+  repo.branch("feature")
+  repo.switch("feature")
+  feature = repo.commit("Login")
+  repo.switch("main")
+  main = repo.commit("Payment")
+  assert repo.path(feature, main) == [feature, root, main]
+  ```
+
+- **발급 규칙 테스트**는 방식별로 분리합니다. 현재 [test_reset](test_mini_git.py#L30)은 재초기화 후 다음 번호가 `000002`인지 검사합니다. 난수 방식에서는 후보를 `aaaaaa → aaaaaa → bbbbbb`로 고정하고 첫 커밋 후 INIT을 실행합니다. 두 번째 커밋이 중복 후보를 건너뛰고 `bbbbbb`를 받는지 확인합니다.
+- **경로 동률 테스트**에서는 ID가 달라지면 사전순으로 앞서는 경로도 달라질 수 있습니다. [test_diamond](test_mini_git.py#L54)처럼 노드 이름을 고정하면 난수와 관계없이 동률 처리 규칙만 검증할 수 있습니다.
