@@ -1,0 +1,22 @@
+INIT "Alice Kim"
+BRANCH empty
+COMMIT "Start project"
+BRANCH feature
+SWITCH feature
+COMMIT "Add login"
+COMMIT "Fix login"
+SWITCH main
+COMMIT "Add payment"
+LOG
+PATH 000003 000004
+SWITCH empty
+COMMIT "Independent root"
+PATH 000001 000005
+ANCESTORS 000003
+ANCESTORS 000001
+SEARCH login
+SEARCH --author="Alice Kim"
+SEARCH --author=Bob
+LOG --sort-by=date
+LOG --sort-by=author
+quit

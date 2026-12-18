@@ -2,12 +2,33 @@
 
 Python 3.10 이상에서 표준 라이브러리만 사용합니다. 명령 한 줄마다 커밋 그래프를 갱신하거나 조회합니다. 실제 파일은 추적하지 않으며 종료 시 메모리의 이력은 사라집니다.
 
+## 항목 1 · VS Code 실행 결과
+
+**[스크린샷 6장과 해설 한 번에 보기](docs/evidence.md)** · [캡처에 사용한 명령어](docs/demo.txt) · [자동 테스트](test_mini_git.py)
+
+아래 표에서 **원본**을 누르면 해당 평가 화면만 크게 볼 수 있습니다. 여섯 화면은 같은 세션에서 순서대로 촬영했습니다.
+
+|번호|확인할 기능|화면에서 확인할 결과|스크린샷|
+|---|---|---|---|
+|01|초기화 · `INIT`|현재 브랜치 `main`, 사용자 `Alice Kim`|[원본 01](docs/screenshots/01-INIT.jpg)|
+|02|브랜치 생성·전환 · `BRANCH`, `SWITCH`, `COMMIT`|`feature`에 000002·000003, `main`에 000004 생성|[원본 02](docs/screenshots/02-BRANCH.jpg)|
+|03|부모 우선 출력 · `LOG`|000001 → 000002 → 000004 → 000003 순서|[원본 03](docs/screenshots/03-LOG.jpg)|
+|04|최단 경로 · `PATH`|두 브랜치 사이 3칸 이동, 독립된 이력에는 `No path`|[원본 04](docs/screenshots/04-PATH.jpg)|
+|05|전체 조상 · `ANCESTORS`|000003의 조상은 000002와 000001, 루트는 `No commits`|[원본 05](docs/screenshots/05-ANCESTORS.jpg)|
+|06|검색·정렬 · `SEARCH`, `LOG --sort-by`|login 2건, Alice Kim 5건, Bob 0건, 날짜순·작성자순 각 5건|[원본 06](docs/screenshots/06-SEARCH-SORT.jpg)|
+
+캡처에서는 작성자가 한 명입니다. 서로 다른 이름의 정렬 순서는 [두 작성자를 사용하는 테스트](test_mini_git.py#L44)에서 확인할 수 있습니다.
+
+## 실행 방법
+
 ~~~sh
 python main.py
 python -m unittest -v
 ~~~
 
-[전체 시나리오](scenario.txt)를 새 프로세스에서 실행하려면 PowerShell에서 `Get-Content scenario.txt | python main.py`, Bash에서는 `python main.py < scenario.txt`를 사용하세요.
+스크린샷과 같은 순서로 실행하려면 PowerShell에서 `Get-Content docs/demo.txt | python main.py`, Bash에서는 `python main.py < docs/demo.txt`를 사용하세요. 입력을 파일로 전달하면 명령어 자체는 화면에 표시되지 않을 수 있습니다.
+
+아래 명령 표와 구조 그림은 [기본 시나리오](scenario.txt)를 기준으로 합니다. 캡처에서는 조상을 두 단계까지 확인하려고 `Fix login` 커밋을 추가해 이후 번호가 하나씩 커집니다.
 
 ## 명령과 예시
 
